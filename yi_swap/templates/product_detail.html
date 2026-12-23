@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.title }} - 「宜」起換</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">← 返回「宜」起換首頁</a>
+        </div>
+    </nav>
+
+    <div class="container pb-4" style="max-width: 740px;">
+        <div class="card mb-3 overflow-hidden">
+            {% if images %}
+            <div class="d-flex overflow-auto gap-2 p-2" style="background-color: #EAE3D5;">
+                {% for img in images %}
+                    <img src="{{ url_for('static', filename=img.image_path) }}" style="height:230px; object-fit:contain; border-radius:6px; background:#fff;">
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center small text-muted" style="height:180px; background:#EAE3D5;">無商品圖片</div>
+            {% endif %}
+
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <span class="badge bg-info mb-1">{{ product.category }}</span>
+                        <h5 class="card-title fw-bold mb-1">{{ product.title }}</h5>
+                    </div>
+                    <div class="text-primary fw-bold fs-5 text-nowrap">NT$ {{ product.price }}</div>
+                </div>
+                <p class="text-muted small mb-2">發布者：{{ product.owner_name }}（{{ product.owner_dept }}）</p>
+                <hr class="my-2">
+                <p class="mb-1 small"><strong>新舊／毀損標註：</strong>{{ product.condition_note }}</p>
+                <p class="mb-2 small text-success"><strong>期望交換物品：</strong>{{ product.wish_item }}</p>
+
+                <div class="d-flex gap-2 mt-2">
+                    <form method="POST" action="/product/{{ product.id }}/like">
+                        <button type="submit" class="btn btn-sm {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                            {% if user_liked %}❤️ 已按讚{% else %}🤍 按讚{% endif %}（{{ like_count }}）
+                        </button>
+                    </form>
+                    {% if session.get('user_id') and session.get('user_id') != product.user_id %}
+                        <a href="/chat/{{ product.user_id }}" class="btn btn-primary btn-sm">💬 私訊賣家</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-3">
+            <h6 class="fw-bold mb-2">留言區（{{ total_comments }}）</h6>
+            <form method="POST" action="/product/{{ product.id }}/comment" class="d-flex gap-2 mb-3">
+                <input type="text" name="content" class="form-control form-control-sm" placeholder="想詢問細節或提出交換意願？" required>
+                <button type="submit" class="btn btn-primary btn-sm text-nowrap">送出</button>
+            </form>
+
+            {% for c in top_comments %}
+            <div class="border-top pt-2 pb-1">
+                <div class="d-flex justify-content-between small">
+                    <strong>{{ c.user_name }} <span class="text-muted fw-normal">({{ c.user_dept }})</span></strong>
+                    <span class="text-muted">{{ c.created_at }}</span>
+                </div>
+                <p class="mb-1 small">{{ c.content }}</p>
+
+                <button class="btn btn-link btn-sm p-0 text-decoration-none small" type="button" data-bs-toggle="collapse" data-bs-target="#replyForm{{ c.id }}">
+                    ↩️ 回覆
+                </button>
+                <div class="collapse mt-1" id="replyForm{{ c.id }}">
+                    <form method="POST" action="/product/{{ product.id }}/comment" class="d-flex gap-2">
+                        <input type="hidden" name="parent_id" value="{{ c.id }}">
+                        <input type="text" name="content" class="form-control form-control-sm" placeholder="回覆 {{ c.user_name }}..." required>
+                        <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap">送出</button>
+                    </form>
+                </div>
+
+                {% if replies_map.get(c.id) %}
+                <div class="ms-3 mt-2 ps-2 border-start border-2" style="border-color: var(--cream-border) !important;">
+                    {% for r in replies_map[c.id] %}
+                    <div class="rounded px-2 py-1 mb-1" style="background-color: #F6F3EC;">
+                        <div class="d-flex justify-content-between small">
+                            <strong>{{ r.user_name }} <span class="text-muted fw-normal">({{ r.user_dept }})</span></strong>
+                            <span class="text-muted" style="font-size:0.75rem;">{{ r.created_at }}</span>
+                        </div>
+                        <div class="small">{{ r.content }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+                <p class="text-muted small mb-0">目前還沒有留言，成為第一個留言的人吧！</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

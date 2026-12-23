@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>上架商品 - 「宜」起換</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">← 返回首頁</a>
+        </div>
+    </nav>
+
+    <div class="container pb-4" style="max-width: 520px;">
+        <div class="card p-3">
+            <h5 class="fw-bold mb-1">上架二手商品</h5>
+            <p class="text-muted small mb-3">送出後系統將自動審查照片與描述，通過才會公開顯示。</p>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}{% for msg in messages %}<div class="alert alert-warning">{{ msg }}</div>{% endfor %}{% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data" onsubmit="return checkFileCount()">
+                <div class="mb-2">
+                    <label class="form-label small mb-1">商品名稱</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small mb-1">分類</label>
+                        <select name="category" class="form-select" required>
+                            <option value="教科書">教科書</option>
+                            <option value="宿舍家具">宿舍家具</option>
+                            <option value="生活用品">生活用品</option>
+                            <option value="3C 電子">3C 電子</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small mb-1">參考價位 (NT$)</label>
+                        <input type="number" name="price" class="form-control" min="0" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-danger mb-1">新舊程度與毀損狀況標註（必填）</label>
+                    <textarea name="condition_note" class="form-control" rows="2" placeholder="請誠實說明是否有刮痕、折損或缺件" required></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small mb-1">期望交換的物品（以物易物）</label>
+                    <input type="text" name="wish_item" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small mb-1">上傳商品照片（最多 10 張）</label>
+                    <input type="file" id="imageInput" name="images" class="form-control" accept="image/*" multiple required>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm py-2">送出審查</button>
+                    <a href="/" class="btn btn-outline-secondary btn-sm py-2">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function checkFileCount() {
+            const input = document.getElementById('imageInput');
+            if (input.files.length > 10) {
+                alert('最多只能上傳 10 張照片，目前選擇了 ' + input.files.length + ' 張！');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

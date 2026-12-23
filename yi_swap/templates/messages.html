@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>私訊聊天 - 「宜」起換</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">← 返回「宜」起換首頁</a>
+        </div>
+    </nav>
+
+    <div class="container pb-4" style="max-width: 680px;">
+        <div class="card p-3">
+            <h5 class="fw-bold mb-3">🔔 私訊聊天列表</h5>
+            {% for p in partners %}
+            <a href="/chat/{{ p.id }}" class="text-decoration-none text-dark">
+                <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold">
+                            {{ p.name }} <span class="text-muted fw-normal small">({{ p.department }})</span>
+                            {% if p.unread_count > 0 %}
+                                <span class="badge bg-danger rounded-pill ms-1">{{ p.unread_count }} 則未讀</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted text-truncate" style="max-width: 360px;">{{ p.last_msg }}</div>
+                    </div>
+                    <span class="small text-muted">{{ p.last_time }}</span>
+                </div>
+            </a>
+            {% else %}
+                <p class="text-muted mb-0">目前還沒有任何私訊紀錄，快去商品頁面點「私訊賣家」開始交流吧！</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
